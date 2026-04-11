@@ -9,7 +9,9 @@ fn main() {
         match stream {
             Ok(mut _stream) => {
                 println!("accepted new connection");
-                _stream.write_all(b"HTTP/1.1 200 OK\r\n\r\n").unwrap();
+
+                let response = "HTTP/1.1 200 OK\r\n\r\n";
+                _stream.write_all(response.as_bytes()).unwrap();
             }
             Err(e) => {
                 println!("error: {}", e);
