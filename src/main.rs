@@ -1,6 +1,6 @@
-use std::io::Write;
 #[allow(unused_imports)]
 use std::net::TcpListener;
+use std::{io::Read, io::Write, net::TcpStream};
 
 fn main() {
     let listener = TcpListener::bind("127.0.0.1:4221").unwrap();
@@ -10,7 +10,16 @@ fn main() {
             Ok(mut _stream) => {
                 println!("accepted new connection");
 
-                let response = "HTTP/1.1 200 OK\r\n\r\n";
+                let mut buffer = [0; 1024];
+                _stream.read(&mut buffer).unwrap();
+
+                let message = String::from_utf8_lossy(&buffer);
+                let response: String = if message.contains(" / ") {
+                    "HTTP/1.1 200 OK\r\n\r\n".to_string()
+                } else {
+                    "HTTP/1.1 404 Not Found\r\n\r\n".to_string()
+                };
+
                 _stream.write_all(response.as_bytes()).unwrap();
             }
             Err(e) => {
