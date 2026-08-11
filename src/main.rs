@@ -1,27 +1,31 @@
-use std::net::TcpListener;
-use std::net::TcpStream;
+use anyhow::Result;
 use std::{io::Read, io::Write};
+use std::{net::TcpListener, net::TcpStream};
 
-fn main() {
-    let listener = TcpListener::bind("127.0.0.1:4221").unwrap();
+fn main() -> Result<()> {
+    let listener = TcpListener::bind("127.0.0.1:4221")?;
 
     for stream in listener.incoming() {
         match stream {
             Ok(stream) => {
-                handle_connection(stream);
+                if let Err(error) = handle_connection(stream) {
+                    eprintln!("Connection error: {error}");
+                }
             }
-            Err(e) => {
-                println!("error: {}", e);
+            Err(error) => {
+                eprintln!("Error accepting the connection: {error}");
             }
         }
     }
+
+    Ok(())
 }
 
-fn handle_connection(mut stream: TcpStream) {
-    println!("accepted new connection");
+fn handle_connection(mut stream: TcpStream) -> Result<()> {
+    println!("Accepted new connection");
 
     let mut buffer = [0; 30];
-    stream.read_exact(&mut buffer).unwrap();
+    stream.read_exact(&mut buffer)?;
 
     let message = String::from_utf8_lossy(&buffer);
     println!("Result: {}", message);
@@ -31,5 +35,7 @@ fn handle_connection(mut stream: TcpStream) {
         "HTTP/1.1 404 Not Found\r\n\r\n".to_string()
     };
 
-    stream.write_all(response.as_bytes()).unwrap();
+    stream.write_all(response.as_bytes())?;
+
+    Ok(())
 }
