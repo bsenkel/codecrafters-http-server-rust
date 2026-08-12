@@ -29,7 +29,7 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
 
     let message = String::from_utf8_lossy(&buffer[..bytes_read]);
     println!("Result: {}", message);
-    let response: String = if message.contains(" / ") {
+    let response: String = if message.contains("GET / ") {
         "HTTP/1.1 200 OK\r\n\r\n".to_string()
     } else {
         "HTTP/1.1 404 Not Found\r\n\r\n".to_string()
