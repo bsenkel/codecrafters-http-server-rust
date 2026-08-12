@@ -24,10 +24,10 @@ fn main() -> Result<()> {
 fn handle_connection(mut stream: TcpStream) -> Result<()> {
     println!("Accepted new connection");
 
-    let mut buffer = [0; 30];
-    stream.read_exact(&mut buffer)?;
+    let mut buffer = [0; 1024];
+    let bytes_read = stream.read(&mut buffer)?;
 
-    let message = String::from_utf8_lossy(&buffer);
+    let message = String::from_utf8_lossy(&buffer[..bytes_read]);
     println!("Result: {}", message);
     let response: String = if message.contains(" / ") {
         "HTTP/1.1 200 OK\r\n\r\n".to_string()
