@@ -1,5 +1,5 @@
 use anyhow::Result;
-use log::{debug, error, info};
+use log::{debug, error};
 use std::{io::Read, io::Write};
 use std::{net::TcpListener, net::TcpStream};
 
@@ -25,13 +25,13 @@ fn main() -> Result<()> {
 }
 
 fn handle_connection(mut stream: TcpStream) -> Result<()> {
-    info!("Accepted new connection");
+    debug!("Accepted new connection");
 
     let mut buffer = [0; 1024];
     let bytes_read = stream.read(&mut buffer)?;
 
     let message = String::from_utf8_lossy(&buffer[..bytes_read]);
-    debug!("Result: {message}");
+    debug!("{message}");
 
     let response = if message.starts_with("GET / ") {
         "HTTP/1.1 200 OK\r\n\r\n"
