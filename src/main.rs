@@ -33,10 +33,17 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
     let message = String::from_utf8_lossy(&buffer[..bytes_read]);
     debug!("{message}");
 
-    let response = if message.starts_with("GET / ") {
-        "HTTP/1.1 200 OK\r\n\r\n"
-    } else {
-        "HTTP/1.1 404 Not Found\r\n\r\n"
+    let request_line = message.lines().next().unwrap_or("");
+    let mut parts = request_line.split_whitespace();
+
+    let method = parts.next();
+    let path = parts.next();
+
+    debug!("method: {method:?}, path: {path:?}");
+
+    let response = match (method, path) {
+        (Some("GET"), Some("/")) => "HTTP/1.1 200 OK\r\n\r\n",
+        _ => "HTTP/1.1 404 Not Found\r\n\r\n",
     };
 
     stream.write_all(response.as_bytes())?;
