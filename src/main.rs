@@ -30,10 +30,10 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
     let mut buffer = [0; 1024];
     let bytes_read = stream.read(&mut buffer)?;
 
-    let message = String::from_utf8_lossy(&buffer[..bytes_read]);
-    debug!("{message}");
+    let request = String::from_utf8_lossy(&buffer[..bytes_read]);
+    debug!("request: {request}");
 
-    let request_line = message.lines().next().unwrap_or("");
+    let request_line = request.lines().next().unwrap_or("");
     let mut parts = request_line.split_whitespace();
 
     let method = parts.next();
