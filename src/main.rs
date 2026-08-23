@@ -7,12 +7,13 @@ fn main() -> Result<()> {
     env_logger::init();
 
     let listener = TcpListener::bind("127.0.0.1:4221")?;
+    debug!("Server listens on http://127.0.0.1:4221");
 
     for stream in listener.incoming() {
         match stream {
             Ok(stream) => {
                 if let Err(error) = handle_connection(stream) {
-                    error!("Connection error: {error}");
+                    error!("Connection error: {error:#}");
                 }
             }
             Err(error) => {
@@ -25,13 +26,15 @@ fn main() -> Result<()> {
 }
 
 fn handle_connection(mut stream: TcpStream) -> Result<()> {
-    debug!("Accepted new connection");
+    if let Ok(address) = stream.peer_addr() {
+        debug!("Accepted connection from {address}");
+    }
 
     let mut buffer = [0; 1024];
     let bytes_read = stream.read(&mut buffer)?;
 
     let request = String::from_utf8_lossy(&buffer[..bytes_read]);
-    debug!("request: {request}");
+    debug!("request: {request:?}");
 
     let request_line = request.lines().next().unwrap_or("");
     let mut parts = request_line.split_whitespace();
